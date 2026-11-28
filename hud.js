@@ -38,6 +38,7 @@
     drops: '<path d="M20 15.5A4.5 4.5 0 0 0 17.5 7h-1.3A7 7 0 1 0 4 13"/><path d="M8 19v2M12 17v2M16 19v2"/>',
     snow: '<path d="M12 2v20M4.9 7l14.2 10M4.9 17 19.1 7"/>',
     storm: '<path d="M19 16.9A5 5 0 0 0 18 7h-1.3A8 8 0 1 0 4 15.3"/><path d="m13 11-4 6h6l-4 6"/>',
+    moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>',
     therm: '<path d="M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0Z"/>'
   };
   var WX = { '☀️': 'sun', '🌤️': 'partly', '⛅': 'partly', '☁️': 'cloud', '🌫️': 'fog', '🌦️': 'drops', '🌧️': 'drops', '❄️': 'snow', '⛈️': 'storm' };
@@ -86,6 +87,8 @@
         '<span class="tx"><b id="hud-head">—</b><small id="hud-dst">bussola</small></span></button>' +
       '<div id="hud-wx" class="hud-glass hud-chip"><span id="hud-wxi" class="ic">' + svg('therm', 24) + '</span><span class="tx"><b id="hud-tmp">—°</b><small id="hud-wxd">meteo</small></span></div>' +
       '<button id="hud-odo" class="hud-glass hud-chip" type="button" aria-label="Km totali percorsi"><span class="ic">' + svg('odo', 24) + '</span><span class="tx"><b id="hud-tot">—</b><small>km totali</small></span></button>' +
+      '<button id="hud-sun" class="hud-glass hud-chip" type="button" aria-label="Modalità giorno o notte"><span class="ic" id="hud-sun-i">' + svg('moon', 24) + '</span><span class="tx"><b id="hud-sun-t">Notte</b><small>tema</small></span></button>' +
+      '<button id="hud-wake" class="hud-glass hud-chip" type="button" aria-label="Schermo sempre acceso"><span class="ic">' + svg('wake', 24) + '</span><span class="tx"><b id="hud-wake-t">Auto</b><small>schermo</small></span></button>' +
     '</div>' +
     '<div id="hud-cluster">' +
       '<div id="hud-speed" class="hud-glass"><div class="v" id="hud-v">0</div><div class="u">km/h</div><div class="u">media <b id="hud-avg">—</b> · <b id="hud-dist">0,00 km</b></div></div>' +
@@ -98,6 +101,9 @@
     '</div>' +
     '</div>';
   body.appendChild(bottom);
+  var top2 = el('div', { id: 'hud-top2' });
+  top2.appendChild($('hud-cmp')); top2.appendChild($('hud-wx'));
+  body.appendChild(top2);
 
   // ───────── foglio "Altro" ─────────
   var scrim = el('div', { id: 'hud-scrim' });
@@ -121,8 +127,6 @@
     { id: 'btn-heat', ic: 'heat', t: 'Heatmap', on: function () { return body.classList.contains('heat-on'); } },
     { id: 'btn-garage', ic: 'bike', t: 'Garage' },
     { id: 'btn-backup', ic: 'save', t: 'Backup' },
-    { id: 'btn-theme', ic: 'theme', t: 'Giorno / notte', on: function () { return body.classList.contains('sun-mode'); } },
-    { id: 'btn-wake', ic: 'wake', t: 'Schermo acceso', on: function () { var b = $('btn-wake'); return b && b.classList.contains('active'); } },
     { id: 'btn-spot', ic: 'music', t: 'Spotify' },
     { id: 'btn-wa', ic: 'share', t: 'Invia posizione' },
     { fn: function () { var s = $('batt-section'); if (s) s.click(); }, ic: 'batt', t: 'Batteria 2' },
@@ -169,6 +173,8 @@
   $('hud-d-tel').onclick = function () { if ($('btn-call')) click('btn-call'); else location.href = 'tel:'; };
   $('hud-cmp').onclick = function () { var c = $('compass-section'); if (c) c.click(); };
   $('hud-odo').onclick = function () { var o = $('odo-tile'); if (o) o.click(); };
+  $('hud-sun').onclick = function () { click('btn-theme'); setTimeout(sync, 60); };
+  $('hud-wake').onclick = function () { click('btn-wake'); setTimeout(sync, 300); };
   if (!$('compass-section')) $('hud-cmp').style.display = 'none';
 
   // ───────── sincronizzazione con gli elementi originali ─────────
@@ -211,6 +217,7 @@
 
     // bussola
     var nd = $('cp-needle');
+    if (!$('hud-dst')) nd = null;
     if (nd) {
       $('hud-needle').setAttribute('transform', nd.getAttribute('transform') || '');
       $('hud-needle').style.opacity = nd.style.opacity || 1;
@@ -225,6 +232,14 @@
     $('hud-tmp').textContent = temp && temp.indexOf('—') < 0 ? temp.replace('.', ',').replace('°C', '°') : '—°';
     $('hud-wxd').textContent = (txt('weather-desc') || 'meteo').toLowerCase();
     var wi = WX[txt('weather-icon')]; $('hud-wxi').innerHTML = svg(wi || 'therm', 24);
+    // tema e schermo
+    var sun = body.classList.contains('sun-mode');
+    $('hud-sun').classList.toggle('on', sun);
+    $('hud-sun-i').innerHTML = svg(sun ? 'sun' : 'moon', 24);
+    $('hud-sun-t').textContent = sun ? 'Giorno' : 'Notte';
+    var wk = !!($('btn-wake') && $('btn-wake').classList.contains('active'));
+    $('hud-wake').classList.toggle('on', wk);
+    $('hud-wake-t').textContent = wk ? 'Sempre on' : 'Auto';
     // km totali
     var tot = txt('odo-total'); $('hud-tot').textContent = tot && tot !== '—' ? Math.round(parseFloat(tot)).toLocaleString('it-IT') : '—';
   }

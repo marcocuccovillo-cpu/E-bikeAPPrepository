@@ -246,3 +246,29 @@ div.hud-chip { cursor: default; }
   #hud-dock .hud-dk { min-height: 40px; gap: 1px; }
   #hud-dock .hud-dk svg { width: 19px; height: 19px; }
 }
+
+/* bussola e meteo in alto, sotto la riga di stato */
+#hud-top2 { position: fixed; z-index: 115; top: calc(56px + var(--safe-t)); left: 12px; right: 12px; display: flex; gap: 8px; align-items: stretch; pointer-events: none; }
+#hud-top2 > * { pointer-events: auto; }
+#hud-top2 .hud-chip { flex-direction: row !important; align-items: center !important; gap: 10px !important; padding: 8px 14px 8px 8px !important; border-radius: 22px; min-height: 0; }
+#hud-cmp { flex: 0 1 auto; min-width: 0; }
+#hud-cmp .dial { width: 60px !important; height: 60px !important; }
+#hud-cmp b { font-size: 1.3rem; }
+#hud-cmp small { font-size: .72rem; }
+#hud-wx { margin-left: auto; flex: 0 1 auto; }
+#hud-wx .ic svg { width: 30px !important; height: 30px !important; }
+#hud-wx b { font-size: 1.3rem; }
+body.hud #nav-banner, body.hud #rain-chip, body.hud .toast { top: calc(136px + var(--safe-t)) !important; }
+body.hud.nav-on #rain-chip { top: calc(236px + var(--safe-t)) !important; }
+body.hud.heat-on #hud-top2 { display: none !important; }
+
+/* fila del cruscotto: km totali · giorno/notte · schermo */
+.hud-chip.on { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+.hud-chip.on .ic { color: var(--accent); }
+#hud-sun.on, #hud-wake.on { background: color-mix(in srgb, var(--accent) 16%, var(--glass)); }
+@media (orientation: landscape) {
+  #hud-top2 { right: auto; width: min(470px, 54vw); }
+  #hud-cmp .dial { width: 48px !important; height: 48px !important; }
+  #hud-top2 .hud-chip { padding: 6px 12px 6px 6px !important; }
+  body.hud #nav-banner, body.hud .toast { top: calc(124px + var(--safe-t)) !important; }
+}
