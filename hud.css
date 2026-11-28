@@ -272,3 +272,16 @@ body.hud.heat-on #hud-top2 { display: none !important; }
   #hud-top2 .hud-chip { padding: 6px 12px 6px 6px !important; }
   body.hud #nav-banner, body.hud .toast { top: calc(124px + var(--safe-t)) !important; }
 }
+
+/* km oggi / settimana / mese nella riga in alto */
+#hud-hold { display: none !important; }
+body.hud #hud-top #km-strip { position: static !important; display: flex; gap: 0; height: 40px; flex: 1 1 auto; min-width: 0; max-width: 260px; margin: 0 auto;
+  border-radius: 20px; overflow: hidden; background: var(--glass) !important; border: 1px solid var(--border) !important; box-shadow: var(--hud-shadow); }
+body.hud #hud-top #km-strip > div { flex: 1; min-width: 0; background: transparent !important; padding: 3px 4px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+body.hud #hud-top #km-strip > div + div { border-left: 1px solid var(--border); }
+body.hud #hud-top #km-strip small { font-size: .52rem !important; letter-spacing: .8px; color: var(--muted) !important; line-height: 1.1; }
+body.hud #hud-top #km-strip b { font-size: .9rem !important; font-weight: 700 !important; color: var(--text) !important; line-height: 1.15; font-variant-numeric: tabular-nums; }
+#hud-top { gap: 6px; }
+body.hud .header-right { flex: none; height: 40px; padding: 0 10px !important; }
+#hud-clock { margin-left: 0; height: 40px; flex: none; }
+body.hud.heat-on #km-strip { display: none !important; }

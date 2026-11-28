@@ -109,14 +109,22 @@
   var scrim = el('div', { id: 'hud-scrim' });
   var sheet = el('div', { id: 'hud-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Dettagli e strumenti' });
   sheet.innerHTML = '<div class="grab"></div><div class="hd"><b>Dettagli e strumenti</b><button class="hud-x" id="hud-x" type="button" aria-label="Chiudi">' + svg('close', 20) + '</button></div>' +
-    '<h5>Strumenti</h5><div id="hud-tools"></div><h5>Corsa</h5><div id="hud-details"></div>';
+    '<h5>Strumenti</h5><div id="hud-tools"></div><div id="hud-details"></div>';
   body.appendChild(scrim); body.appendChild(sheet);
 
   var details = sheet.querySelector('#hud-details');
-  ['batt-section', 'cells-section', 'trip-section', 'extra-section', 'weather-section', 'km-strip', 'compass-section'].forEach(function (id) {
+  ['batt-section', 'cells-section'].forEach(function (id) {
     var n = $(id); if (n) details.appendChild(n);
   });
-  var qr = document.querySelector('.quick-row'); if (qr) details.appendChild(qr);
+  // riquadri già mostrati sul cruscotto: restano nel DOM (li aggiorna la logica) ma nascosti
+  var hold = el('div', { id: 'hud-hold', hidden: '' });
+  ['trip-section', 'extra-section', 'weather-section', 'compass-section'].forEach(function (id) {
+    var n = $(id); if (n) hold.appendChild(n);
+  });
+  var qr = document.querySelector('.quick-row'); if (qr) hold.appendChild(qr);
+  body.appendChild(hold);
+  // km di oggi / settimana / mese in alto, tra lo stato e l'ora
+  if ($('km-strip')) { $('km-strip').classList.add('hud-glass'); top.insertBefore($('km-strip'), clock); }
 
   var TOOLS = [
     { id: 'btn-history', ic: 'history', t: 'Storico' },
@@ -212,7 +220,7 @@
     fabRain.classList.toggle('on', !!($('btn-rain') && $('btn-rain').classList.contains('on')));
     toolEls.forEach(function (x) { if (x.t.on) x.b.classList.toggle('on', !!x.t.on()); });
 
-    var c = txt('clock-display'); if (c) $('hud-time').textContent = c;
+    var c = txt('clock-display'); if (c) $('hud-time').textContent = c.slice(0, 5);
     $('hud-temp').textContent = '';
 
     // bussola
