@@ -3,7 +3,7 @@
   "appName": "VoltPilot",
   "webDir": "www",
   "android": {
-    "backgroundColor": "#0a0c0f"
+    "backgroundColor": "#0E1A22"
   },
   "plugins": {
     "BluetoothLe": {

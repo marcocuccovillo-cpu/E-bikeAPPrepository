@@ -71,6 +71,8 @@
     '<div id="np-setup" style="display:none"><div style="font-size:1.4rem">🎵</div><div style="flex:1;font-size:.82rem;color:var(--muted)">Mostra la musica di Spotify e le notifiche dei messaggi qui sulla dashboard.</div><button id="np-enable">ATTIVA</button></div>';
 
   function mountCard() {
+    var slot = document.getElementById('hud-media');
+    if (slot) { slot.appendChild(card); return; }
     var after = document.getElementById('extra-section') || document.getElementById('weather-section');
     if (after && after.parentNode) after.parentNode.insertBefore(card, after.nextSibling);
     else (document.getElementById('main-content') || document.body).appendChild(card);

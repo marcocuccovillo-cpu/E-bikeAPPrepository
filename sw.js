@@ -1,6 +1,6 @@
 // VoltPilot service worker: app disponibile offline, mappe/meteo/percorsi sempre dalla rete
-const CACHE = 'voltpilot-v1';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'voltpilot-v2';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'hud.css', 'hud.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {}));
   self.skipWaiting();
