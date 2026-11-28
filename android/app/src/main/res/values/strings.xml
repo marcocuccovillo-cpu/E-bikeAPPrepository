@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">VoltPilot</string>
+    <string name="title_activity_main">VoltPilot</string>
+    <string name="package_name">com.voltpilot.app</string>
+    <string name="custom_url_scheme">com.voltpilot.app</string>
+</resources>
