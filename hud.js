@@ -38,6 +38,7 @@
     drops: '<path d="M20 15.5A4.5 4.5 0 0 0 17.5 7h-1.3A7 7 0 1 0 4 13"/><path d="M8 19v2M12 17v2M16 19v2"/>',
     snow: '<path d="M12 2v20M4.9 7l14.2 10M4.9 17 19.1 7"/>',
     storm: '<path d="M19 16.9A5 5 0 0 0 18 7h-1.3A8 8 0 1 0 4 15.3"/><path d="m13 11-4 6h6l-4 6"/>',
+    pointer: '<path d="M12 2 19 21 12 17 5 21Z"/>',
     moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>',
     therm: '<path d="M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0Z"/>'
   };
@@ -138,6 +139,7 @@
     { id: 'btn-spot', ic: 'music', t: 'Spotify' },
     { id: 'btn-wa', ic: 'share', t: 'Invia posizione' },
     { fn: function () { var s = $('batt-section'); if (s) s.click(); }, ic: 'batt', t: 'Batteria 2' },
+    { fn: function () { window.openPointerPicker && openPointerPicker(); }, ic: 'pointer', t: 'Puntatore', need: function () { return !!window.L; } },
     { fn: function () { var c = $('compass-section'); if (c) c.click(); }, ic: 'compass', t: 'Destinazioni', need: 'compass-section' },
     { fn: function () { window.openNotifySettings && openNotifySettings(); }, ic: 'bell', t: 'Musica e notifiche', need: function () { return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()); } }
   ];

@@ -739,6 +739,7 @@
 <link rel="stylesheet" href="hud.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://unpkg.com/leaflet-rotate@0.2.8/dist/leaflet-rotate-src.js"></script>
 </head>
 <body>
 
@@ -1921,7 +1922,8 @@ document.addEventListener('visibilitychange', async () => {
   const $ = id => document.getElementById(id);
   document.body.appendChild($('history-modal'));
   if (!window.L) { $('attr').textContent = 'Mappa non disponibile (serve rete)'; return; }
-  const map = L.map('map', { zoomControl: false, attributionControl: false }).setView([44.4949, 11.3426], 16);
+  const map = L.map('map', { zoomControl: false, attributionControl: false, rotate: true, touchRotate: false, shiftKeyRotate: false, rotateControl: false, bearing: 0 }).setView([44.4949, 11.3426], 16);
+  window.vpMap = map;
   let pausedUntil = 0, lastLL = null;
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
 
@@ -1932,9 +1934,29 @@ document.addEventListener('visibilitychange', async () => {
   map.on('dragstart', () => { pausedUntil = Date.now() + 12000; $('recenter').style.display = 'block'; });
   $('recenter').onclick = () => { pausedUntil = 0; $('recenter').style.display = 'none'; if (lastLL) map.setView(lastLL, 17); };
 
+  // orientamento: 'heading' = la mappa ruota con la direzione GPS, 'north' = nord in alto
+  let hdg = null;
+  window.vpMapMode = localStorage.getItem('ebike-map-mode') || 'heading';
+  const canRotate = () => typeof map.setBearing === 'function' && map._rotate;
+  function orient() {
+    const b = window.vpMapMode === 'heading' && hdg != null && canRotate() ? -hdg : 0;
+    if (canRotate() && Math.abs(((map.getBearing() - b + 540) % 360) - 180) > 0.5) {
+      map.setBearing(b);
+      clearTimeout(orient.t); orient.t = setTimeout(() => map.fire('moveend'), 120); // ricarica i tasselli rimasti scoperti
+    }
+    const rot = hdg == null ? 0 : hdg + (canRotate() ? map.getBearing() : 0);
+    if (me()) me().style.transform = 'rotate(' + rot + 'deg)';
+    window.dispatchEvent(new CustomEvent('vp-orient', { detail: { heading: hdg, bearing: canRotate() ? map.getBearing() : 0, mode: window.vpMapMode } }));
+  }
+  window.vpSetMapMode = function (m) { window.vpMapMode = m; try { localStorage.setItem('ebike-map-mode', m); } catch (e) {} orient(); };
   window.mapUpdate = function (c) {
     lastLL = [c.latitude, c.longitude]; marker.setLatLng(lastLL);
-    if (c.heading != null && !isNaN(c.heading) && (c.speed || 0) > 1.2 && me()) me().style.transform = 'rotate(' + c.heading + 'deg)';
+    if (c.heading != null && !isNaN(c.heading) && (c.speed || 0) > 1.2) {
+      // smorza i piccoli scatti del GPS seguendo l'angolo più breve
+      if (hdg == null) hdg = c.heading;
+      else { const d = ((c.heading - hdg + 540) % 360) - 180; hdg = (hdg + d * 0.6 + 360) % 360; }
+      orient();
+    }
     if (Date.now() > pausedUntil) {
       $('recenter').style.display = 'none';
       const k = (c.speed || 0) * 3.6;
@@ -2628,5 +2650,6 @@ document.addEventListener('visibilitychange', async () => {
 })();
 </script>
 <script src="hud.js"></script>
+<script src="pointer.js"></script>
 </body>
 </html>
