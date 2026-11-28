@@ -221,3 +221,28 @@ div.hud-chip { cursor: default; }
 /* riquadri del foglio: niente fondi doppi */
 #hud-details .trip-grid, #hud-details .trip-metric, #hud-details .quick-cell { background: transparent !important; }
 @media (max-width: 360px) { .hud-chip b { font-size: .92rem; } .hud-chip .dial { width: 34px; height: 34px; } }
+
+/* barra comandi verticale, a sinistra in basso */
+#hud-bottom { flex-direction: row; align-items: flex-end; }
+#hud-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+#hud-dock { flex: none; width: 66px; grid-template-columns: 1fr !important; gap: 4px; padding: 5px; border-radius: 22px; }
+#hud-dock .hud-dk { min-height: 54px; padding: 4px 2px; font-size: .6rem; }
+#hud-fab { left: auto; }
+@media (orientation: portrait) {
+  #hud-speed { padding: 10px 12px; }
+  #hud-speed .v { font-size: 4rem; }
+  #hud-speed .u { margin-top: 2px; }
+  #hud-ring, #hud-ring svg { width: 80px; height: 80px; }
+  #hud-info { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .hud-chip { flex-direction: column; align-items: flex-start; gap: 4px; padding: 8px; min-height: 0; }
+  .hud-chip .dial { width: 30px; height: 30px; }
+  .hud-chip .ic svg { width: 22px; height: 22px; }
+}
+@media (orientation: landscape) {
+  #hud-bottom { width: min(470px, 54vw); }
+  #hud-dock .hud-dk { min-height: 46px; }
+}
+@media (max-height: 430px) and (orientation: landscape) {
+  #hud-dock .hud-dk { min-height: 40px; gap: 1px; }
+  #hud-dock .hud-dk svg { width: 19px; height: 19px; }
+}

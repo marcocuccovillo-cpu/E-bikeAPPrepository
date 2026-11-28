@@ -69,6 +69,14 @@
 
   var bottom = el('div', { id: 'hud-bottom' });
   bottom.innerHTML =
+    '<nav id="hud-dock" class="hud-glass" aria-label="Comandi principali">' +
+      '<button class="hud-dk" id="hud-d-bt" type="button">' + svg('bt') + '<span>BMS</span></button>' +
+      '<button class="hud-dk primary" id="hud-d-gps" type="button">' + svg('play') + '<span>Avvia</span></button>' +
+      '<button class="hud-dk" id="hud-d-nav" type="button">' + svg('nav') + '<span>Naviga</span></button>' +
+      '<button class="hud-dk" id="hud-d-tel" type="button">' + svg('phone') + '<span>Telefono</span></button>' +
+      '<button class="hud-dk" id="hud-d-more" type="button" aria-haspopup="dialog">' + svg('grid') + '<span>Altro</span></button>' +
+    '</nav>' +
+    '<div id="hud-main">' +
     '<div id="hud-media"></div>' +
     '<div id="hud-info">' +
       '<button id="hud-cmp" class="hud-glass hud-chip" type="button" aria-label="Bussola e destinazioni">' +
@@ -80,7 +88,7 @@
       '<button id="hud-odo" class="hud-glass hud-chip" type="button" aria-label="Km totali percorsi"><span class="ic">' + svg('odo', 24) + '</span><span class="tx"><b id="hud-tot">—</b><small>km totali</small></span></button>' +
     '</div>' +
     '<div id="hud-cluster">' +
-      '<div id="hud-speed" class="hud-glass"><div class="v" id="hud-v">0</div><div class="u">km/h · media <b id="hud-avg">—</b> · <b id="hud-dist">0,00 km</b></div></div>' +
+      '<div id="hud-speed" class="hud-glass"><div class="v" id="hud-v">0</div><div class="u">km/h</div><div class="u">media <b id="hud-avg">—</b> · <b id="hud-dist">0,00 km</b></div></div>' +
       '<button id="hud-batt" class="hud-glass" type="button" aria-label="Batteria e dettagli">' +
         '<div id="hud-ring"><svg width="92" height="92" viewBox="0 0 92 92" fill="none" aria-hidden="true"><circle cx="46" cy="46" r="38" stroke="var(--surface2)" stroke-width="8"/>' +
         '<circle id="hud-arc" cx="46" cy="46" r="38" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 239" transform="rotate(-90 46 46)" style="transition:stroke-dasharray .6s"/></svg>' +
@@ -88,13 +96,7 @@
         '<div class="r" id="hud-range">Collega il BMS</div>' +
       '</button>' +
     '</div>' +
-    '<nav id="hud-dock" class="hud-glass" aria-label="Comandi principali">' +
-      '<button class="hud-dk" id="hud-d-bt" type="button">' + svg('bt') + '<span>BMS</span></button>' +
-      '<button class="hud-dk primary" id="hud-d-gps" type="button">' + svg('play') + '<span>Avvia</span></button>' +
-      '<button class="hud-dk" id="hud-d-nav" type="button">' + svg('nav') + '<span>Naviga</span></button>' +
-      '<button class="hud-dk" id="hud-d-tel" type="button">' + svg('phone') + '<span>Telefono</span></button>' +
-      '<button class="hud-dk" id="hud-d-more" type="button" aria-haspopup="dialog">' + svg('grid') + '<span>Altro</span></button>' +
-    '</nav>';
+    '</div>';
   body.appendChild(bottom);
 
   // ───────── foglio "Altro" ─────────
