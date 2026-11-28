@@ -202,7 +202,7 @@ body.hud #heat-top { top: calc(10px + var(--safe-t)) !important; }
 @media (prefers-reduced-motion: reduce) { #hud-sheet, #hud-scrim { transition: none; } }
 
 /* freccia posizione sulla mappa nel colore del tema */
-body.hud .me > svg:not(.vp-cone) path { fill: var(--accent); stroke: var(--bg); }
+body.hud .me:not(.vp-bikeptr) > svg path { fill: var(--accent); stroke: var(--bg); }
 body.hud .me { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 55%, transparent)); }
 
 /* fila sempre visibile: bussola · temperatura · km totali */
@@ -286,20 +286,25 @@ body.hud .header-right { flex: none; height: 40px; padding: 0 10px !important; }
 #hud-clock { margin-left: 0; height: 40px; flex: none; }
 body.hud.heat-on #km-strip { display: none !important; }
 
-/* puntatore e-bike */
+/* segnaposto e-bike (vista dall'alto) */
 .me.vp-bikeptr { position: relative; width: 44px; height: 44px; }
-.me .vp-cone { position: absolute; left: -8px; top: -8px; overflow: visible; }
-.me .vp-cone path { fill: var(--accent); stroke: var(--bg); stroke-width: 2; stroke-linejoin: round; }
-.me .vp-badge { position: absolute; left: 3px; top: 3px; width: 38px; height: 38px; border-radius: 50%; background: var(--glass-strong); border: 2.5px solid var(--accent);
-  display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,.35); color: var(--text); box-sizing: border-box; }
-.me .vp-bike { width: 28px; height: 28px; transition: transform .5s; }
+.me.vp-bikeptr .vp-bike { position: absolute; left: -14px; top: -50px; width: 72px; height: 144px; overflow: visible;
+  filter: drop-shadow(0 3px 3px rgba(0,0,0,.45)) drop-shadow(0 0 1px rgba(0,0,0,.6)); }
+body.hud.sun-mode .me .beam { opacity: .55; }
 .vp-orient { flex-direction: column; gap: 0; }
 .vp-orient small { font-size: .5rem; font-weight: 700; letter-spacing: .5px; color: var(--muted); line-height: 1; margin-top: 1px; }
 .vp-orient .ndl { transition: transform .5s; color: var(--text); }
 .vp-orient.on { background: var(--glass) !important; color: var(--text) !important; border-color: var(--accent) !important; }
 .vp-orient.on small { color: var(--accent); }
 .vp-ptr-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.vp-ptr { min-height: 84px !important; border-radius: 16px !important; border: 1px solid var(--border) !important; background: var(--surface2) !important; color: var(--text) !important;
+.vp-ptr .vp-bike { width: 34px; height: 68px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
+.vp-ptr .vp-bike .beam { display: none; }
+.vp-col-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.vp-col { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--border); padding: 0; cursor: pointer; }
+.vp-col.on { outline: 3px solid var(--accent); outline-offset: 2px; }
+.vpn-opt { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: .92rem; }
+.vpn-opt input { width: 22px; height: 22px; accent-color: var(--accent); }
+.vp-ptr { min-height: 104px !important; border-radius: 16px !important; border: 1px solid var(--border) !important; background: var(--surface2) !important; color: var(--text) !important;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: .68rem !important; letter-spacing: 0 !important; padding: 6px 2px !important; }
 .vp-ptr.on { border-color: var(--accent) !important; background: color-mix(in srgb, var(--accent) 18%, var(--surface2)) !important; }
 
@@ -310,3 +315,4 @@ body.hud.heat-on #km-strip { display: none !important; }
 .vpn-sheet h3 { margin: 0; font-size: 1.15rem; }
 .vpn-sheet .muted { font-size: .8rem; color: var(--muted); line-height: 1.4; }
 .vpn-sheet > button { min-height: 46px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); font-weight: 600; }
+body.hud .me.vp-bikeptr { filter: none; }
