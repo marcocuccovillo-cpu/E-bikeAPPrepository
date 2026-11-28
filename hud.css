@@ -110,7 +110,7 @@ body.hud #recenter { position: static !important; width: 48px; height: 48px; bor
 #hud-batt .r { font-size: .74rem; color: var(--muted); white-space: nowrap; }
 #hud-batt .r b { color: var(--text); font-weight: 600; }
 
-#hud-dock { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 6px; border-radius: 22px; }
+#hud-dock { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 6px; border-radius: 22px; }
 .hud-dk { min-height: 54px; border: 0; border-radius: 16px; background: transparent; color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
   font-size: .68rem; font-weight: 600; letter-spacing: .2px; cursor: pointer; padding: 4px; }
 .hud-dk svg { width: 22px; height: 22px; }
@@ -204,3 +204,20 @@ body.hud #heat-top { top: calc(10px + var(--safe-t)) !important; }
 /* freccia posizione sulla mappa nel colore del tema */
 body.hud .me svg path { fill: var(--accent); stroke: var(--bg); }
 body.hud .me { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 55%, transparent)); }
+
+/* fila sempre visibile: bussola · temperatura · km totali */
+#hud-info { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 8px; }
+.hud-chip { min-width: 0; min-height: 56px; padding: 8px 10px; display: flex; align-items: center; gap: 8px; text-align: left; cursor: pointer; border-radius: 18px; }
+div.hud-chip { cursor: default; }
+.hud-chip .ic { flex: none; color: var(--accent); display: flex; }
+.hud-chip .dial { flex: none; }
+.hud-chip .tx { display: flex; flex-direction: column; min-width: 0; }
+.hud-chip b { font-size: 1.05rem; font-weight: 700; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.hud-chip small { font-size: .66rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#hud-needle, #hud-dest { transition: transform .5s; transform-box: view-box; }
+#hud-clock small:empty { display: none; }
+.hud-dk { font-size: .64rem; }
+
+/* riquadri del foglio: niente fondi doppi */
+#hud-details .trip-grid, #hud-details .trip-metric, #hud-details .quick-cell { background: transparent !important; }
+@media (max-width: 360px) { .hud-chip b { font-size: .92rem; } .hud-chip .dial { width: 34px; height: 34px; } }

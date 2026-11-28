@@ -29,8 +29,18 @@
     share: '<path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><path d="M12 7v6M9 10h6"/>',
     bell: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
     batt: '<rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2M6 10v4M10 10v4"/>',
-    compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/>'
+    compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/>',
+    odo: '<path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    partly: '<path d="M12 2v2M4.9 4.9l1.4 1.4M2 12h2M19.1 4.9l-1.4 1.4"/><path d="M15.9 9.5A4 4 0 0 0 8 12"/><path d="M17 20H9a4 4 0 1 1 .9-7.9A5 5 0 0 1 19 14a3 3 0 0 1-2 6Z"/>',
+    cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9Z"/>',
+    fog: '<path d="M4 14h16M4 18h12M6 10h14"/>',
+    drops: '<path d="M20 15.5A4.5 4.5 0 0 0 17.5 7h-1.3A7 7 0 1 0 4 13"/><path d="M8 19v2M12 17v2M16 19v2"/>',
+    snow: '<path d="M12 2v20M4.9 7l14.2 10M4.9 17 19.1 7"/>',
+    storm: '<path d="M19 16.9A5 5 0 0 0 18 7h-1.3A8 8 0 1 0 4 15.3"/><path d="m13 11-4 6h6l-4 6"/>',
+    therm: '<path d="M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0Z"/>'
   };
+  var WX = { '☀️': 'sun', '🌤️': 'partly', '⛅': 'partly', '☁️': 'cloud', '🌫️': 'fog', '🌦️': 'drops', '🌧️': 'drops', '❄️': 'snow', '⛈️': 'storm' };
   function svg(name, w) { return '<svg viewBox="0 0 24 24" width="' + (w || 22) + '" height="' + (w || 22) + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + I[name] + '</svg>'; }
   function el(tag, attrs, html) { var e = document.createElement(tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (html != null) e.innerHTML = html; return e; }
   function click(id) { var b = $(id); if (b) b.click(); }
@@ -60,6 +70,15 @@
   var bottom = el('div', { id: 'hud-bottom' });
   bottom.innerHTML =
     '<div id="hud-media"></div>' +
+    '<div id="hud-info">' +
+      '<button id="hud-cmp" class="hud-glass hud-chip" type="button" aria-label="Bussola e destinazioni">' +
+        '<svg class="dial" viewBox="0 0 100 100" width="40" height="40" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--border)" stroke-width="6"/>' +
+        '<text x="50" y="27" text-anchor="middle" font-size="20" font-weight="700" fill="var(--muted)">N</text>' +
+        '<g id="hud-needle"><polygon points="50,14 60,56 50,48 40,56" fill="var(--accent)"/></g><g id="hud-dest" style="display:none"><circle cx="50" cy="8" r="8" fill="var(--warn)"/></g></svg>' +
+        '<span class="tx"><b id="hud-head">—</b><small id="hud-dst">bussola</small></span></button>' +
+      '<div id="hud-wx" class="hud-glass hud-chip"><span id="hud-wxi" class="ic">' + svg('therm', 24) + '</span><span class="tx"><b id="hud-tmp">—°</b><small id="hud-wxd">meteo</small></span></div>' +
+      '<button id="hud-odo" class="hud-glass hud-chip" type="button" aria-label="Km totali percorsi"><span class="ic">' + svg('odo', 24) + '</span><span class="tx"><b id="hud-tot">—</b><small>km totali</small></span></button>' +
+    '</div>' +
     '<div id="hud-cluster">' +
       '<div id="hud-speed" class="hud-glass"><div class="v" id="hud-v">0</div><div class="u">km/h · media <b id="hud-avg">—</b> · <b id="hud-dist">0,00 km</b></div></div>' +
       '<button id="hud-batt" class="hud-glass" type="button" aria-label="Batteria e dettagli">' +
@@ -73,6 +92,7 @@
       '<button class="hud-dk" id="hud-d-bt" type="button">' + svg('bt') + '<span>BMS</span></button>' +
       '<button class="hud-dk primary" id="hud-d-gps" type="button">' + svg('play') + '<span>Avvia</span></button>' +
       '<button class="hud-dk" id="hud-d-nav" type="button">' + svg('nav') + '<span>Naviga</span></button>' +
+      '<button class="hud-dk" id="hud-d-tel" type="button">' + svg('phone') + '<span>Telefono</span></button>' +
       '<button class="hud-dk" id="hud-d-more" type="button" aria-haspopup="dialog">' + svg('grid') + '<span>Altro</span></button>' +
     '</nav>';
   body.appendChild(bottom);
@@ -101,7 +121,6 @@
     { id: 'btn-backup', ic: 'save', t: 'Backup' },
     { id: 'btn-theme', ic: 'theme', t: 'Giorno / notte', on: function () { return body.classList.contains('sun-mode'); } },
     { id: 'btn-wake', ic: 'wake', t: 'Schermo acceso', on: function () { var b = $('btn-wake'); return b && b.classList.contains('active'); } },
-    { id: 'btn-call', ic: 'phone', t: 'Chiama' },
     { id: 'btn-spot', ic: 'music', t: 'Spotify' },
     { id: 'btn-wa', ic: 'share', t: 'Invia posizione' },
     { fn: function () { var s = $('batt-section'); if (s) s.click(); }, ic: 'batt', t: 'Batteria 2' },
@@ -145,6 +164,10 @@
   $('hud-d-bt').onclick = function () { click('btn-bt'); };
   $('hud-d-gps').onclick = function () { click('btn-gps'); };
   $('hud-d-nav').onclick = function () { click('btn-nav'); };
+  $('hud-d-tel').onclick = function () { if ($('btn-call')) click('btn-call'); else location.href = 'tel:'; };
+  $('hud-cmp').onclick = function () { var c = $('compass-section'); if (c) c.click(); };
+  $('hud-odo').onclick = function () { var o = $('odo-tile'); if (o) o.click(); };
+  if (!$('compass-section')) $('hud-cmp').style.display = 'none';
 
   // ───────── sincronizzazione con gli elementi originali ─────────
   function txt(id) { var n = $(id); return n ? n.textContent.trim() : ''; }
@@ -182,9 +205,28 @@
     toolEls.forEach(function (x) { if (x.t.on) x.b.classList.toggle('on', !!x.t.on()); });
 
     var c = txt('clock-display'); if (c) $('hud-time').textContent = c;
-    var temp = txt('weather-temp'); $('hud-temp').textContent = temp && temp.indexOf('—') < 0 ? temp : '';
+    $('hud-temp').textContent = '';
+
+    // bussola
+    var nd = $('cp-needle');
+    if (nd) {
+      $('hud-needle').setAttribute('transform', nd.getAttribute('transform') || '');
+      $('hud-needle').style.opacity = nd.style.opacity || 1;
+      var ds = $('cp-dest');
+      $('hud-dest').style.display = ds && ds.style.display !== 'none' ? '' : 'none';
+      if (ds) $('hud-dest').setAttribute('transform', ds.getAttribute('transform') || '');
+      $('hud-head').textContent = txt('cp-t') || '—';
+      var dd = txt('cp-d'); $('hud-dst').textContent = /non impostato|attendo/.test(dd) || !dd || dd === '—' ? 'bussola' : dd.split(' · ').slice(0, 2).join(' · ');
+    }
+    // meteo
+    var temp = txt('weather-temp');
+    $('hud-tmp').textContent = temp && temp.indexOf('—') < 0 ? temp.replace('.', ',').replace('°C', '°') : '—°';
+    $('hud-wxd').textContent = (txt('weather-desc') || 'meteo').toLowerCase();
+    var wi = WX[txt('weather-icon')]; $('hud-wxi').innerHTML = svg(wi || 'therm', 24);
+    // km totali
+    var tot = txt('odo-total'); $('hud-tot').textContent = tot && tot !== '—' ? Math.round(parseFloat(tot)).toLocaleString('it-IT') : '—';
   }
-  ['speed-display', 'avgspeed-display', 'dist-display2', 'batt-content', 'btn-bt', 'btn-gps', 'nav-banner', 'clock-display', 'weather-temp', 'btn-rain', 'btn-wake'].forEach(function (id) {
+  ['speed-display', 'avgspeed-display', 'dist-display2', 'batt-content', 'btn-bt', 'btn-gps', 'nav-banner', 'clock-display', 'weather-temp', 'weather-icon', 'weather-desc', 'btn-rain', 'btn-wake', 'cp-t', 'cp-needle', 'cp-dest', 'cp-d', 'odo-total'].forEach(function (id) {
     var n = $(id); if (n) new MutationObserver(sync).observe(n, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
   });
   new MutationObserver(sync).observe(body, { attributes: true, attributeFilter: ['class'] });
