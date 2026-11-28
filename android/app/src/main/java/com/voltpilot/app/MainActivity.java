@@ -14,6 +14,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(VoltMediaPlugin.class);
         super.onCreate(savedInstanceState);
         // Gestisce i link "intent://" (Google Maps, Spotify) che la WebView da sola non sa aprire
         bridge.setWebViewClient(new BridgeWebViewClient(bridge) {

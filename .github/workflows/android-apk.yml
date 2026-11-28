@@ -49,15 +49,18 @@ jobs:
         run: |
           chmod +x gradlew
           VERSION=$(node -p "require('../package.json').version")
-          ./gradlew --no-daemon assembleRelease \
+          ./gradlew --no-daemon assembleRelease bundleRelease \
             -PvpVersionCode=${{ github.run_number }} \
             -PvpVersionName="$VERSION (${{ github.run_number }})"
           cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/VoltPilot.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/VoltPilot-playstore.aab"
 
       - uses: actions/upload-artifact@v4
         with:
           name: VoltPilot-apk
-          path: VoltPilot.apk
+          path: |
+            VoltPilot.apk
+            VoltPilot-playstore.aab
 
       - name: Pubblica Release
         uses: softprops/action-gh-release@v2
@@ -66,10 +69,14 @@ jobs:
           name: VoltPilot ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('build {0}', github.run_number) }}
           target_commitish: ${{ github.sha }}
           make_latest: true
-          files: VoltPilot.apk
+          files: |
+            VoltPilot.apk
+            VoltPilot-playstore.aab
           body: |
             📲 **Installazione**: scarica `VoltPilot.apk` dal telefono Android, aprilo e consenti
             "Installa app sconosciute" per il browser/File quando richiesto.
             Gli aggiornamenti si installano sopra la versione precedente senza perdere i dati.
+
+            `VoltPilot-playstore.aab` è il pacchetto per Google Play Console (vedi PLAY_STORE.md).
 
             Commit: ${{ github.sha }}
